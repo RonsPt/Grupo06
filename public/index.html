@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>ZapaTillas · Dashboard</title>
+    <link rel="icon" type="image/png" href="img/favicon.png" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("solestats-tema") || "dark";
+      } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link href="css/estilos.css" rel="stylesheet" />
+    <link href="css/tema.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="velo" id="velo"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+      <a class="marca" href="#resumen">
+        <img
+          class="marca__logo"
+          src="img/logo.png"
+          alt=""
+          width="46"
+          height="46"
+        />
+        <span class="marca__texto">Zapa<strong>Tillas</strong></span>
+      </a>
+
+      <nav class="menu">
+        <p class="menu__titulo">General</p>
+        <a class="menu__enlace activo" href="#resumen"
+          ><i class="bi bi-grid-1x2-fill"></i> Dashboard</a
+        >
+
+        <p class="menu__titulo">Modelo</p>
+        <a class="menu__enlace" href="#proyeccion"
+          ><i class="bi bi-graph-up-arrow"></i> Proyección de ventas</a
+        >
+        <a class="menu__enlace" href="#metricas"
+          ><i class="bi bi-cpu-fill"></i> Métricas del modelo</a
+        >
+
+        <p class="menu__titulo">Productos</p>
+        <a class="menu__enlace" href="#top-productos"
+          ><i class="bi bi-trophy-fill"></i> Top 5 productos</a
+        >
+        <a class="menu__enlace" href="#ventas-producto"
+          ><i class="bi bi-bar-chart-line-fill"></i> Ventas por producto</a
+        >
+
+        <p class="menu__titulo">Administración</p>
+        <a class="menu__enlace" href="admin.html"
+          ><i class="bi bi-box-seam-fill"></i> Administrar zapatillas</a
+        >
+        <a class="menu__enlace" href="ventas.html"
+          ><i class="bi bi-receipt"></i> Ventas</a
+        >
+      </nav>
+    </aside>
+
+    <!-- CONTENIDO  -->
+    <div class="contenido">
+      <header class="topbar">
+        <button
+          class="btn-icono d-lg-none"
+          id="btnMenu"
+          type="button"
+          aria-label="Abrir menú"
+        >
+          <i class="bi bi-list"></i>
+        </button>
+
+        <nav aria-label="breadcrumb" class="migas">
+          <span>Inicio</span><i class="bi bi-chevron-right"></i
+          ><strong>Dashboard</strong>
+        </nav>
+
+        <div class="topbar__der">
+          <button
+            class="tema-toggle"
+            id="btnActualizar"
+            type="button"
+            aria-label="Actualizar datos"
+            title="Actualizar datos"
+          >
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <button
+            class="tema-toggle"
+            id="btnTema"
+            type="button"
+            aria-label="Cambiar tema"
+          >
+            <i class="bi bi-moon-stars-fill"></i><i class="bi bi-sun-fill"></i>
+          </button>
+          <div class="usuario" data-menu-usuario>
+            <button
+              class="avatar avatar--boton"
+              id="btnUsuario"
+              type="button"
+              data-menu-usuario-boton
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menuUsuario"
+              aria-label="Abrir menú de usuario"
+            >
+              AD
+            </button>
+
+            <div
+              class="usuario__menu"
+              id="menuUsuario"
+              data-menu-usuario-panel
+              role="menu"
+              aria-labelledby="btnUsuario"
+              hidden
+            >
+              <div class="usuario__cabecera">
+                <span class="avatar avatar--chico" aria-hidden="true">AD</span>
+                <div class="usuario__datos">
+                  <strong>Administrador</strong>
+                  <span>Sesión activa</span>
+                </div>
+              </div>
+
+              <button
+                class="usuario__item"
+                type="button"
+                role="menuitem"
+                data-accion-usuario="perfil"
+              >
+                <i class="bi bi-person"></i> Mi perfil
+              </button>
+              <button
+                class="usuario__item"
+                type="button"
+                role="menuitem"
+                data-accion-usuario="configuracion"
+              >
+                <i class="bi bi-gear"></i> Configuración
+              </button>
+
+              <div class="usuario__separador" role="separator"></div>
+
+              <button
+                class="usuario__item usuario__item--peligro"
+                type="button"
+                role="menuitem"
+                data-accion-usuario="salir"
+              >
+                <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="principal">
+        <div id="alertaError" class="alerta-error" role="alert" hidden>
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            <strong>No se pudo cargar el dashboard.</strong>
+            Verifica que <em>Apache</em> y <em>MySQL</em> estén encendidos en
+            XAMPP y que las URLs de la carpeta <code>api/</code> devuelvan JSON.
+          </div>
+        </div>
+
+        <!-- KPIs: últimos 4 meses con datos -->
+        <section id="resumen" aria-label="Resumen de los últimos meses">
+          <div class="row g-3" id="kpis">
+            <div class="col-6 col-xl-3"><div class="skeleton"></div></div>
+            <div class="col-6 col-xl-3"><div class="skeleton"></div></div>
+            <div class="col-6 col-xl-3"><div class="skeleton"></div></div>
+            <div class="col-6 col-xl-3"><div class="skeleton"></div></div>
+          </div>
+        </section>
+
+        <!-- Proyección de ventas (Parte 1) -->
+        <section class="panel" id="proyeccion">
+          <div class="panel__cabecera">
+            <div>
+              <h2 class="panel__titulo">Proyección de ventas</h2>
+              <p class="panel__sub">
+                Regresión lineal simple · X: número de mes · Y: total venta del
+                mes
+              </p>
+            </div>
+            <div class="segmento" role="group" aria-label="Vista del gráfico">
+              <button type="button" class="activo" data-vista="curva">
+                Curvas
+              </button>
+              <button type="button" data-vista="dispersion">Dispersión</button>
+              <button type="button" data-vista="anio">Por año</button>
+            </div>
+          </div>
+
+          <div class="row g-4 align-items-center mb-3">
+            <div class="col-md-5 col-lg-4">
+              <label for="selectMes" class="etiqueta">Mes a predecir</label>
+              <select id="selectMes" class="selector" disabled>
+                <option>Entrenando modelo…</option>
+              </select>
+            </div>
+            <div class="col-md-7 col-lg-8">
+              <div class="etiqueta">
+                Venta estimada · <span id="mesEstimado">—</span>
+              </div>
+              <div class="d-flex align-items-baseline flex-wrap gap-3">
+                <div id="valorEstimado" class="estimado" aria-live="polite">
+                  S/ —
+                </div>
+                <div id="deltaEstimado" class="delta-texto"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grafico grafico--grande">
+            <canvas
+              id="graficoProyeccion"
+              aria-label="Gráfico de proyección de ventas"
+              role="img"
+            ></canvas>
+          </div>
+        </section>
+
+        <!-- Métricas del modelo (Parte 1) -->
+        <section class="panel" id="metricas">
+          <div class="panel__cabecera">
+            <div>
+              <h2 class="panel__titulo">Métricas del modelo</h2>
+              <p class="panel__sub">
+                Qué tan confiable es la regresión lineal sobre tu histórico de
+                ventas
+              </p>
+            </div>
+          </div>
+          <div class="metricas">
+            <div
+              class="metrica"
+              title="Error cuadrático medio, en soles al cuadrado"
+            >
+              <span>MSE</span><strong id="mse">—</strong>
+            </div>
+            <div class="metrica" title="Raíz del MSE: error típico en soles">
+              <span>RMSE</span><strong id="rmse">—</strong>
+            </div>
+            <div
+              class="metrica"
+              title="Qué parte de la variación explica el modelo (1 = perfecto)"
+            >
+              <span>R²</span><strong id="r2">—</strong>
+            </div>
+            <div
+              class="metrica"
+              title="Cuánto cambia la venta estimada por cada mes que avanza"
+            >
+              <span>Tendencia por mes</span><strong id="pendiente">—</strong>
+            </div>
+            <div
+              class="metrica"
+              title="Registros (año, mes) usados para entrenar"
+            >
+              <span>Datos de entrenamiento</span
+              ><strong id="cantidadDatos">—</strong>
+            </div>
+            <div
+              class="metrica"
+              title="Pasadas completas por los datos durante el entrenamiento"
+            >
+              <span>Épocas</span><strong id="epocas">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Top 5 productos (Parte 2) -->
+        <section class="panel" id="top-productos">
+          <div class="panel__cabecera">
+            <div>
+              <h2 class="panel__titulo">Los 5 productos más vendidos</h2>
+              <p class="panel__sub">
+                Ranking por unidades · el porcentaje es la participación dentro
+                del top 5
+              </p>
+            </div>
+            <div class="car-nav">
+              <button
+                class="car-btn"
+                data-car="prev"
+                type="button"
+                aria-label="Anterior"
+              >
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <button
+                class="car-btn"
+                data-car="next"
+                type="button"
+                aria-label="Siguiente"
+              >
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+          <div class="carrusel" id="topProductos">
+            <div class="col"><div class="skeleton skeleton--alto"></div></div>
+            <div class="col"><div class="skeleton skeleton--alto"></div></div>
+            <div class="col"><div class="skeleton skeleton--alto"></div></div>
+            <div class="col"><div class="skeleton skeleton--alto"></div></div>
+            <div class="col"><div class="skeleton skeleton--alto"></div></div>
+          </div>
+        </section>
+
+        <!-- Ventas mensuales por producto (Parte 2) -->
+        <section class="panel" id="ventas-producto">
+          <div class="panel__cabecera">
+            <div>
+              <h2 class="panel__titulo">Ventas mensuales por producto</h2>
+              <p class="panel__sub">
+                Unidades vendidas cada mes por los 5 productos principales
+              </p>
+            </div>
+            <div class="selector-anio">
+              <label for="selectAnio" class="etiqueta mb-0">Año</label>
+              <select id="selectAnio" class="selector selector--corto" disabled>
+                <option>…</option>
+              </select>
+            </div>
+          </div>
+          <div class="grafico">
+            <canvas
+              id="graficoProductos"
+              aria-label="Ventas mensuales por producto"
+              role="img"
+            ></canvas>
+          </div>
+        </section>
+
+        <footer class="pie">
+          <span class="pie__estado" id="ultimaActualizacion">Cargando datos…</span>
+        </footer>
+      </main>
+    </div>
+
+    <div class="aviso" id="aviso" role="status"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script type="module" src="js/tema.js"></script>
+    <script type="module" src="js/menu-usuario.js"></script>
+    <script type="module" src="js/prediccion.js"></script>
+  </body>
+</html>

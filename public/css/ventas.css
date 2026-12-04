@@ -1,0 +1,160 @@
+/* Resumen de ventas */
+.ventas-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.venta-resumen {
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--borde);
+}
+.venta-resumen span {
+    display: block;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--suave);
+}
+.venta-resumen strong {
+    display: block;
+    margin-top: .3rem;
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* Filtros */
+.ventas-filtros {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+.ventas-filtros .campo {
+    min-width: 150px;
+    margin: 0;
+}
+.ventas-filtros .selector {
+    padding: .55rem .7rem;
+    font-size: .86rem;
+}
+.ventas-filtros .btn-app { flex: 0 0 auto; min-height: 38px; }
+
+/* Select del modal de venta */
+.campo .selector {
+    padding: .6rem .75rem;
+    font-family: var(--fuente);
+    font-size: .9rem;
+}
+
+/* Tabla */
+.tabla-ventas__contenedor {
+    overflow-x: auto;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+}
+.tabla-ventas {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+.tabla-ventas th,
+.tabla-ventas td {
+    padding: .75rem .9rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--borde);
+}
+.tabla-ventas th {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--suave);
+    background: var(--surface-2);
+    white-space: nowrap;
+}
+.tabla-ventas tbody tr:last-child td { border-bottom: 0; }
+.tabla-ventas tbody tr:hover { background: var(--tenue); }
+.tabla-ventas .num {
+    font-family: var(--mono);
+    text-align: right;
+    white-space: nowrap;
+}
+.tabla-ventas .fecha { white-space: nowrap; font-family: var(--mono); font-size: .82rem; }
+.tabla-ventas .producto { min-width: 190px; }
+.tabla-ventas .producto strong { display: block; font-size: .88rem; }
+.tabla-ventas .producto span { font-family: var(--mono); font-size: .72rem; color: var(--suave); }
+.tabla-ventas .acciones { width: 90px; }
+.tabla-ventas .acciones__caja { display: flex; justify-content: flex-end; gap: .4rem; }
+
+.btn-tabla {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--suave);
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+}
+.btn-tabla:hover { color: var(--primario); border-color: var(--primario); }
+.btn-tabla--peligro:hover { color: var(--rosa); border-color: var(--rosa); }
+.btn-tabla:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+
+.badge-archivado {
+    display: inline-block;
+    margin-left: .35rem;
+    padding: .05rem .4rem;
+    border-radius: 999px;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: var(--rosa);
+    background: rgba(251, 113, 133, .14);
+    vertical-align: middle;
+}
+
+.tabla-ventas .vacio-tabla {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--suave);
+}
+
+/* Paginación */
+.paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+.paginacion__info { font-size: .82rem; color: var(--suave); }
+.paginacion__botones { display: flex; gap: .5rem; }
+.paginacion .btn-app { flex: 0 0 auto; padding: .45rem .7rem; }
+
+/* Modal: total calculado */
+.venta-total {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: .55rem .75rem;
+    border-radius: 10px;
+    background: var(--tenue);
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+@media (max-width: 767.98px) {
+    .ventas-resumen { grid-template-columns: 1fr; }
+    .ventas-filtros .campo { flex: 1 1 140px; }
+}

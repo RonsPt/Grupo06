@@ -1,0 +1,134 @@
+
+/* 1. TEMAS (solo redefinen variables)  */
+:root,
+[data-theme="dark"] {                 /* OSCURO · negro */
+    --bg: #050506;
+    --sidebar: #0a0a0c;
+    --surface: #111114;
+    --surface-2: #1a1a1f;
+    --borde: rgba(255, 255, 255, .08);
+    --texto: #f1f2f6;
+    --suave: #9a9eb3;
+    --sombra: 0 22px 50px -24px rgba(0, 0, 0, .9);
+    --tenue: rgba(255, 255, 255, .05);
+    --velo-top: rgba(5, 5, 6, .75);
+    --titulo-menu: #6b6f86;
+    --grilla: rgba(255, 255, 255, .07);
+}
+
+[data-theme="light"] {                /* CLARO · blanco */
+    --bg: #f5f6fa;
+    --sidebar: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #eef0f6;
+    --borde: rgba(15, 23, 42, .10);
+    --texto: #0f172a;
+    --suave: #5b6478;
+    --sombra: 0 14px 34px -22px rgba(15, 23, 42, .28);
+    --tenue: rgba(15, 23, 42, .045);
+    --velo-top: rgba(245, 246, 250, .8);
+    --titulo-menu: #8b93a7;
+    --grilla: rgba(15, 23, 42, .08);
+}
+
+/* Colores que estaban fijos en /estilos.css y ahora siguen las variables */
+.topbar { background: var(--velo-top); }
+.menu__titulo { color: var(--titulo-menu); }
+.menu__enlace:hover,
+.metrica { background: var(--tenue); }
+.barra { background: var(--tenue); }
+.pie { color: var(--titulo-menu); }
+.selector option { background: var(--surface-2); color: var(--texto); }
+.top-card__img { background: radial-gradient(circle at 50% 40%, var(--tenue), transparent 70%); }
+
+[data-theme="light"] body::before {
+    background:
+        radial-gradient(900px 500px at 85% -10%, rgba(108, 99, 255, .12), transparent 60%),
+        radial-gradient(700px 420px at 0% 100%, rgba(34, 211, 238, .10), transparent 60%);
+}
+[data-theme="light"] .menu__enlace.activo { color: var(--primario); }
+[data-theme="light"] .alerta-error { color: #9f1239; }
+[data-theme="light"] .alerta-error code { color: #b45309; }
+[data-theme="light"] .marca strong { color: #0891b2; }
+
+/* 2. INTERRUPTOR DE TEMA  */
+.tema-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--suave);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+}
+.tema-toggle:hover { color: var(--texto); border-color: var(--primario); }
+.tema-toggle:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.tema-toggle i { grid-area: 1 / 1; transition: transform .35s ease, opacity .25s ease; }
+.tema-toggle .bi-sun-fill { opacity: 0; transform: rotate(-90deg) scale(.5); }
+[data-theme="light"] .tema-toggle .bi-sun-fill { opacity: 1; transform: none; color: #d97706; }
+[data-theme="light"] .tema-toggle .bi-moon-stars-fill { opacity: 0; transform: rotate(90deg) scale(.5); }
+
+/* 3. CARRUSEL TOP 5 */
+.car-nav { display: flex; gap: .5rem; }
+.car-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--texto);
+    transition: background .2s, border-color .2s, opacity .2s;
+}
+.car-btn:hover:not(:disabled) { border-color: var(--primario); background: var(--primario); color: #fff; }
+.car-btn:disabled { opacity: .35; cursor: default; }
+
+#topProductos.carrusel {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1rem;
+    margin: 0;
+    padding: .6rem .25rem 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+#topProductos.carrusel::-webkit-scrollbar { display: none; }
+#topProductos.carrusel > .col {
+    flex: 0 0 clamp(230px, 27%, 300px);
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    scroll-snap-align: start;
+}
+@media (max-width: 575.98px) {
+    #topProductos.carrusel > .col { flex-basis: 78%; }
+}
+
+/* Escritorio: las 5 tarjetas completas, sin carrusel */
+@media (min-width: 1200px) {
+    #topProductos.carrusel {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        overflow: visible;
+        scroll-snap-type: none;
+    }
+    .car-nav { display: none; }
+}
+
+/* Portátiles: compactar la tarjeta para que código y precio quepan en una línea */
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+    #topProductos.carrusel { gap: .75rem; }
+    #topProductos .top-card { padding: .8rem; }
+    #topProductos .top-card__nombre { font-size: .92rem; }
+    #topProductos .top-card__pie { gap: .3rem; font-size: .7rem; }
+    #topProductos .top-card__pie strong { font-size: .72rem; }
+}

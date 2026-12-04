@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>ZapaTillas · Ventas</title>
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('solestats-tema')||'dark'}catch(e){}</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilos.css" rel="stylesheet">
+    <link href="css/tema.css" rel="stylesheet">
+    <link href="css/admin.css" rel="stylesheet">
+    <link href="css/ventas.css" rel="stylesheet">
+</head>
+<body>
+    <div class="velo" id="velo"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+        <a class="marca" href="index.html">
+            <img class="marca__logo" src="img/logo.png" alt="" width="46" height="46">
+            <span class="marca__texto">Zapa<strong>Tillas</strong></span>
+        </a>
+        <nav class="menu">
+            <p class="menu__titulo">General</p>
+            <a class="menu__enlace" href="index.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+
+            <p class="menu__titulo">Productos</p>
+            <a class="menu__enlace" href="index.html#top-productos"><i class="bi bi-trophy-fill"></i> Top 5 productos</a>
+
+            <p class="menu__titulo">Administración</p>
+            <a class="menu__enlace" href="admin.html"><i class="bi bi-box-seam-fill"></i> Administrar zapatillas</a>
+            <a class="menu__enlace activo" href="ventas.html"><i class="bi bi-receipt"></i> Ventas</a>
+        </nav>
+    </aside>
+
+    <div class="contenido">
+        <header class="topbar">
+            <button class="btn-icono d-lg-none" id="btnMenu" type="button" aria-label="Abrir menú"><i class="bi bi-list"></i></button>
+            <nav aria-label="breadcrumb" class="migas">
+                <span>Inicio</span><i class="bi bi-chevron-right"></i><strong>Ventas</strong>
+            </nav>
+            <div class="topbar__der">
+                <button class="tema-toggle" id="btnActualizar" type="button" aria-label="Actualizar datos" title="Actualizar datos">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button class="tema-toggle" id="btnTema" type="button" aria-label="Cambiar tema">
+                    <i class="bi bi-moon-stars-fill"></i><i class="bi bi-sun-fill"></i>
+                </button>
+                <div class="usuario" data-menu-usuario>
+                    <button class="avatar avatar--boton" id="btnUsuario" type="button" data-menu-usuario-boton
+                            aria-haspopup="menu" aria-expanded="false" aria-controls="menuUsuario"
+                            aria-label="Abrir menú de usuario">AD</button>
+
+                    <div class="usuario__menu" id="menuUsuario" data-menu-usuario-panel
+                         role="menu" aria-labelledby="btnUsuario" hidden>
+                        <div class="usuario__cabecera">
+                            <span class="avatar avatar--chico" aria-hidden="true">AD</span>
+                            <div class="usuario__datos">
+                                <strong>Administrador</strong>
+                                <span>Sesión activa</span>
+                            </div>
+                        </div>
+
+                        <button class="usuario__item" type="button" role="menuitem" data-accion-usuario="perfil">
+                            <i class="bi bi-person"></i> Mi perfil
+                        </button>
+                        <button class="usuario__item" type="button" role="menuitem" data-accion-usuario="configuracion">
+                            <i class="bi bi-gear"></i> Configuración
+                        </button>
+
+                        <div class="usuario__separador" role="separator"></div>
+
+                        <button class="usuario__item usuario__item--peligro" type="button" role="menuitem" data-accion-usuario="salir">
+                            <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="principal">
+            <div id="alertaError" class="alerta-error" role="alert" hidden>
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div><strong>No se pudieron cargar las ventas.</strong> Revisa que Apache y MySQL estén encendidos y los datos de conexión en <code>config/database.php</code>.</div>
+            </div>
+
+            <section class="panel">
+                <div class="panel__cabecera">
+                    <div>
+                        <h2 class="panel__titulo">Registro de ventas</h2>
+                        <p class="panel__sub">Alta, edición y eliminación de ventas · cada cambio recalcula el Top 5 y la proyección del dashboard</p>
+                    </div>
+                    <button class="btn-app btn-app--primario btn-app--auto" id="btnNuevaVenta" type="button">
+                        <i class="bi bi-plus-lg"></i> Registrar venta
+                    </button>
+                </div>
+
+                <div class="ventas-resumen" aria-live="polite">
+                    <div class="venta-resumen">
+                        <span>Ventas filtradas</span>
+                        <strong id="resumenRegistros">—</strong>
+                    </div>
+                    <div class="venta-resumen">
+                        <span>Unidades vendidas</span>
+                        <strong id="resumenUnidades">—</strong>
+                    </div>
+                    <div class="venta-resumen">
+                        <span>Monto total</span>
+                        <strong id="resumenMonto">—</strong>
+                    </div>
+                </div>
+
+                <form class="ventas-filtros" id="formFiltros">
+                    <div class="campo">
+                        <label for="filtroAnio">Año</label>
+                        <select class="selector" id="filtroAnio">
+                            <option value="">Todos los años</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="filtroMes">Mes</label>
+                        <select class="selector" id="filtroMes">
+                            <option value="">Todos los meses</option>
+                            <option value="1">Enero</option>
+                            <option value="2">Febrero</option>
+                            <option value="3">Marzo</option>
+                            <option value="4">Abril</option>
+                            <option value="5">Mayo</option>
+                            <option value="6">Junio</option>
+                            <option value="7">Julio</option>
+                            <option value="8">Agosto</option>
+                            <option value="9">Setiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="filtroProducto">Producto</label>
+                        <select class="selector" id="filtroProducto">
+                            <option value="">Todos los productos</option>
+                        </select>
+                    </div>
+                    <button class="btn-app btn-app--auto" id="btnLimpiar" type="button">
+                        <i class="bi bi-x-circle"></i> Limpiar
+                    </button>
+                </form>
+
+                <div class="tabla-ventas__contenedor">
+                    <table class="tabla-ventas">
+                        <thead>
+                            <tr>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Producto</th>
+                                <th scope="col" class="num">Cantidad</th>
+                                <th scope="col" class="num">Precio unit.</th>
+                                <th scope="col" class="num">Total</th>
+                                <th scope="col" class="acciones"><span class="visually-hidden">Acciones</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaVentas">
+                            <tr><td colspan="6" class="vacio-tabla">Cargando ventas…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="paginacion">
+                    <span class="paginacion__info" id="pagInfo">Cargando…</span>
+                    <div class="paginacion__botones">
+                        <button class="btn-app" id="btnAnterior" type="button" disabled>
+                            <i class="bi bi-chevron-left"></i> Anterior
+                        </button>
+                        <button class="btn-app" id="btnSiguiente" type="button" disabled>
+                            Siguiente <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Formulario alta / edición de venta -->
+    <div class="modal" id="modalVenta" hidden>
+        <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="modalVentaTitulo">
+            <div class="modal__cabecera">
+                <h3 id="modalVentaTitulo">Registrar venta</h3>
+                <button class="modal__cerrar" id="modalVentaCerrar" type="button" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <form id="formVenta" class="modal__cuerpo" novalidate>
+                <input type="hidden" name="accion" id="vAccion" value="crear">
+                <input type="hidden" name="id" id="vId" value="">
+
+                <div class="campo">
+                    <label for="vProducto">Producto</label>
+                    <select class="selector" id="vProducto" name="producto_id" required>
+                        <option value="">Selecciona un producto</option>
+                    </select>
+                </div>
+
+                <div class="campo campo--mitad">
+                    <label for="vFecha">Fecha</label>
+                    <input id="vFecha" name="fecha" type="date" required>
+                </div>
+                <div class="campo campo--mitad">
+                    <label for="vCantidad">Cantidad</label>
+                    <input id="vCantidad" name="cantidad" type="number" min="1" step="1" value="1" required>
+                </div>
+
+                <div class="campo campo--mitad">
+                    <label for="vPrecio">Precio unitario (S/)</label>
+                    <input id="vPrecio" name="precio_unitario" type="number" min="0" step="0.01" required>
+                </div>
+                <div class="campo campo--mitad">
+                    <label for="vTotal">Total calculado</label>
+                    <output class="venta-total" id="vTotal" for="vCantidad vPrecio">—</output>
+                </div>
+
+                <div class="modal__pie">
+                    <button class="btn-app" id="modalVentaCancelar" type="button">Cancelar</button>
+                    <button class="btn-app btn-app--primario" id="btnGuardarVenta" type="submit">Registrar venta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="aviso" id="aviso" role="status"></div>
+
+    <script type="module" src="js/tema.js"></script>
+    <script type="module" src="js/menu-usuario.js"></script>
+    <script type="module" src="js/ventas.js"></script>
+</body>
+</html>
