@@ -53,7 +53,7 @@ Lo que se abre en el navegador.
 
 ### public/img/
 
-- Las fotos de las zapatillas. Las originales se llaman `modelo01.jpg`, `modelo02.jpg`, etc. Las que se suben desde el panel se guardan como `zap-ID-fecha.jpg`.
+- Las fotos de las zapatillas. Las originales son `modelo01.svg` ... `modelo08.svg`. Las que se suben desde el panel van a Vercel Blob.
 
 ## Si quieres cambiar algo, ve aquí
 
@@ -62,16 +62,17 @@ Lo que se abre en el navegador.
 | El tema claro u oscuro | `public/css/tema.css` |
 | Los textos o secciones del dashboard | `public/index.html` |
 | El modelo de predicción o los gráficos | `public/js/prediccion.js` |
-| La contraseña o el nombre de la base de datos | Variables de entorno `DB_*` (o `config/database.php` en local) |
+| La base de datos | Variable `DATABASE_URL` en Vercel (o `config/database.php` en local) |
 | Una consulta SQL de ventas | `src/VentaRepository.php` |
 | La imagen de una zapatilla | Panel `admin.html` |
+
 ## Despliegue en Vercel
 
-Vercel no trae MySQL ni permite escribir archivos en las functions, así que:
+La app está desplegada en **https://solestats.vercel.app** y el repo `RonsPt/Grupo06` está conectado: cada `push` a `main` despliega automáticamente.
 
 - **Runtime**: `vercel.json` usa `vercel-php@0.9.0` (runtime comunitario, PHP 8.5) para los 5 archivos de `api/`.
-- **Base de datos**: un cluster MySQL-compatible externo (TiDB Cloud Serverless). Cargar `Zapatillasbd.sql` y configurar las variables de entorno `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`. El certificado TLS va en `config/isrgrootx1.pem`.
-- **Fotos**: un store de Vercel Blob. La subida usa `BLOB_READ_WRITE_TOKEN` (o el token OIDC que Vercel inyecta junto con `BLOB_STORE_ID`). La URL devuelta se guarda en `productos.imagen` y el JS la muestra directamente.
+- **Base de datos**: Neon (Postgres, plan gratuito) conectado al proyecto desde el Marketplace de Vercel. Vercel inyecta `DATABASE_URL`; `src/Database.php` la usa y añade el `endpoint` que exige Neon para SNI. Los datos se cargaron con `Zapatillasbd_postgres.sql` (8 productos y 4000 ventas).
+- **Fotos**: store `soles-images` de Vercel Blob, con `BLOB_READ_WRITE_TOKEN`. La URL devuelta se guarda en `productos.imagen` y el JS la muestra directamente.
 - **Frontend**: Vercel sirve `public/` en la raíz; los HTML siguen llamando a `../api/*.php`, que resuelve a `/api/*.php`.
 
-Para probarlo en local se puede seguir usando XAMPP: las variables no están definidas y el código cae a los valores por defecto de `config/database.php` y a `public/img/`.
+En local se puede seguir usando XAMPP: al no existir `DATABASE_URL`, el código cae a MySQL con `config/database.php`, y las fotos subidas se guardan en `public/img/`. El esquema MySQL está en `Zapatillasbd.sql`.

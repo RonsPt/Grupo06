@@ -23,6 +23,21 @@ function responder(array $datos, int $codigo = 200): never
     exit;
 }
 
+/** Código de "valor duplicado" en MySQL (1062) y Postgres (23505). */
+function esDuplicado(PDOException $e): bool
+{
+    $codigo = (string) ($e->errorInfo[1] ?? '');
+    return $codigo === '1062' || $codigo === '23505';
+}
+
+/** Postgres necesita RETURNING id; MySQL usa lastInsertId(). */
+function idInsertado(PDO $db, PDOStatement $st): int
+{
+    return $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql'
+        ? (int) $st->fetchColumn()
+        : (int) $db->lastInsertId();
+}
+
 /** Borra fotos subidas desde el panel: en Vercel viven en Blob; en local, en public/img/. */
 function borrarArchivo(?string $referencia): void
 {
@@ -129,7 +144,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $incluirArchivados = filter_input(INPUT_GET, 'incluir_archivados', FILTER_VALIDATE_BOOLEAN);
         $sql = SQL_LISTAR
-            . ($incluirArchivados ? '' : ' WHERE p.activo = 1')
+            . ($incluirArchivados ? '' : ' WHERE p.activo = TRUE')
             . ' ORDER BY p.activo DESC, p.id';
         responder($db->query($sql)->fetchAll());
     }
@@ -153,16 +168,17 @@ try {
         $insert = $db->prepare(
             'INSERT INTO productos (codigo, nombre, precio, stock, tallas, descripcion, imagen)
              VALUES (:codigo, :nombre, :precio, :stock, :tallas, :descripcion, NULL)'
+            . ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql' ? ' RETURNING id' : '')
         );
         try {
             $insert->execute($campos);
         } catch (PDOException $e) {
-            if ((int) $e->errorInfo[1] === 1062) {
+            if (esDuplicado($e)) {
                 responder(['error' => "El código {$campos['codigo']} ya existe."], 409);
             }
             throw $e;
         }
-        $idNuevo = (int) $db->lastInsertId();
+        $idNuevo = idInsertado($db, $insert);
 
         if ($imagen) {
             $nombre = moverImagen($imagen, $idNuevo);
@@ -192,7 +208,7 @@ try {
         try {
             $db->prepare($sql)->execute($campos);
         } catch (PDOException $e) {
-            if ((int) $e->errorInfo[1] === 1062) {
+            if (esDuplicado($e)) {
                 responder(['error' => "El código {$campos['codigo']} ya existe."], 409);
             }
             throw $e;
@@ -222,13 +238,13 @@ try {
 
     //  Archivar la zapatilla (conserva sus ventas y se puede restaurar)
     if ($accion === 'archivar') {
-        $db->prepare('UPDATE productos SET activo = 0 WHERE id = ?')->execute([$producto['id']]);
+        $db->prepare('UPDATE productos SET activo = FALSE WHERE id = ?')->execute([$producto['id']]);
         responder(['archivado' => (int) $producto['id']]);
     }
 
     //  Restaurar la zapatilla archivada
     if ($accion === 'restaurar') {
-        $db->prepare('UPDATE productos SET activo = 1 WHERE id = ?')->execute([$producto['id']]);
+        $db->prepare('UPDATE productos SET activo = TRUE WHERE id = ?')->execute([$producto['id']]);
         responder(['restaurado' => (int) $producto['id']]);
     }
 

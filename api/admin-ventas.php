@@ -14,7 +14,7 @@ function responder(array $datos, int $codigo = 200): never
     exit;
 }
 
-function filtrosGet(): array
+function filtrosGet(bool $pg): array
 {
     $where = [];
     $params = [];
@@ -24,11 +24,11 @@ function filtrosGet(): array
     $productoId = filter_input(INPUT_GET, 'producto_id', FILTER_VALIDATE_INT);
 
     if ($anio) {
-        $where[] = 'YEAR(v.fecha) = :anio';
+        $where[] = $pg ? 'EXTRACT(YEAR FROM v.fecha) = :anio' : 'YEAR(v.fecha) = :anio';
         $params[':anio'] = $anio;
     }
     if ($mes && $mes >= 1 && $mes <= 12) {
-        $where[] = 'MONTH(v.fecha) = :mes';
+        $where[] = $pg ? 'EXTRACT(MONTH FROM v.fecha) = :mes' : 'MONTH(v.fecha) = :mes';
         $params[':mes'] = $mes;
     }
     if ($productoId) {
@@ -62,10 +62,11 @@ function ventaPorId(PDO $db, int $id): ?array
 
 try {
     $db = Database::connection();
+    $pg = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql';
 
     // Listado con filtros y paginación 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        [$whereSql, $params] = filtrosGet();
+        [$whereSql, $params] = filtrosGet($pg);
 
         $porPagina = (int) ($_GET['por_pagina'] ?? 20);
         $porPagina = max(5, min(100, $porPagina));
@@ -104,7 +105,9 @@ try {
         );
         $resumenSt->execute($params);
 
-        $anios = $db->query('SELECT DISTINCT YEAR(fecha) AS anio FROM ventas ORDER BY anio DESC')->fetchAll();
+        $anios = $db->query($pg
+            ? 'SELECT DISTINCT EXTRACT(YEAR FROM fecha)::int AS anio FROM ventas ORDER BY anio DESC'
+            : 'SELECT DISTINCT YEAR(fecha) AS anio FROM ventas ORDER BY anio DESC')->fetchAll();
         $productos = $db->query(
             'SELECT id, codigo, nombre, precio, activo
              FROM productos
@@ -209,6 +212,7 @@ try {
     $st = $db->prepare(
         'INSERT INTO ventas (producto_id, fecha, cantidad, precio_unitario)
          VALUES (:producto_id, :fecha, :cantidad, :precio)'
+        . ($pg ? ' RETURNING id' : '')
     );
     $st->execute([
         ':producto_id' => $productoId,
@@ -217,7 +221,8 @@ try {
         ':precio' => number_format($precio, 2, '.', ''),
     ]);
 
-    responder(['venta' => ventaPorId($db, (int) $db->lastInsertId())], 201);
+    $idNuevo = $pg ? (int) $st->fetchColumn() : (int) $db->lastInsertId();
+    responder(['venta' => ventaPorId($db, $idNuevo)], 201);
 } catch (Throwable $e) {
     responder(['error' => 'Error del servidor al procesar las ventas.'], 500);
 }
