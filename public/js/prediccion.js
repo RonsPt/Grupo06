@@ -17,6 +17,9 @@ const API = {
 };
 
 const RUTA_IMAGENES = 'img/';
+const origenImagen = (nombre) => (!nombre ? null
+    : /^https?:\/\//i.test(nombre) ? nombre
+    : `${RUTA_IMAGENES}${encodeURIComponent(nombre)}`);
 const EPOCAS = 300;
 const TASA_APRENDIZAJE = 0.1;
 
@@ -271,7 +274,7 @@ function renderTopProductos(top) {
     $('topProductos').innerHTML = top.map((p, i) => {
         const color = PALETA[i % PALETA.length];
         const porcentaje = (p.unidades / totalTop) * 100;
-        const origen = p.imagen ? `${RUTA_IMAGENES}${encodeURIComponent(p.imagen)}` : zapatillaPlaceholder(color);
+        const origen = origenImagen(p.imagen) || zapatillaPlaceholder(color);
 
         return `
             <div class="col">

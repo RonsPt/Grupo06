@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/BlobStorage.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -22,11 +23,18 @@ function responder(array $datos, int $codigo = 200): never
     exit;
 }
 
-/** Solo borra archivos subidos desde el panel (zap-ID-TIEMPO.ext); nunca las imágenes originales. */
-function borrarArchivo(?string $nombre): void
+/** Borra fotos subidas desde el panel: en Vercel viven en Blob; en local, en public/img/. */
+function borrarArchivo(?string $referencia): void
 {
-    if ($nombre && preg_match('/^zap-\d+-\d+\.(jpg|png|webp)$/', $nombre)) {
-        @unlink(CARPETA . $nombre);
+    if (!$referencia) {
+        return;
+    }
+    if (preg_match('#^https?://#i', $referencia)) {
+        (new BlobStorage())->borrar($referencia);
+        return;
+    }
+    if (preg_match('/^zap-\d+-\d+\.(jpg|png|webp)$/', $referencia)) {
+        @unlink(CARPETA . $referencia);
     }
 }
 
@@ -59,13 +67,23 @@ function validarImagen(bool $obligatoria): ?array
     return ['mime' => $mime, 'ext' => TIPOS[$mime], 'temp' => $a['tmp_name']];
 }
 
-/** Mueve la imagen ya validada a public/img/ y devuelve su nombre. */
+/** Guarda la imagen validada en Vercel Blob (o en public/img/ si se corre en XAMPP). */
 function moverImagen(array $imagen, int $id): string
 {
+    $nombre = sprintf('zap-%d-%d.%s', $id, time(), $imagen['ext']);
+    $blob = new BlobStorage();
+
+    if ($blob->disponible()) {
+        try {
+            return $blob->subir($imagen['temp'], $nombre, $imagen['mime']);
+        } catch (Throwable $e) {
+            responder(['error' => 'No se pudo subir la imagen al almacenamiento.'], 500);
+        }
+    }
+
     if (!is_dir(CARPETA)) {
         mkdir(CARPETA, 0775, true);
     }
-    $nombre = sprintf('zap-%d-%d.%s', $id, time(), $imagen['ext']);
     if (!move_uploaded_file($imagen['temp'], CARPETA . $nombre)) {
         responder(['error' => 'No se pudo guardar la imagen en public/img/.'], 500);
     }

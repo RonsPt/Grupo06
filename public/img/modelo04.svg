@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#eef1f7"/>
+  <circle cx="160" cy="105" r="78" fill="#ffffff" opacity=".7"/>
+  <path d="M35 132c0-16 14-24 38-30l30-38c7-9 20-10 28-2l22 22c24 12 64 20 94 38 12 7 13 20 2 26H48c-9 0-13-6-13-16z" fill="#f4a261"/>
+  <path d="M35 138h250v14c0 5-4 9-9 9H48c-9 0-13-4-13-10z" fill="#ffffff"/>
+  <path d="M48 161h228" stroke="#cfd6e4" stroke-width="2"/>
+  <path d="M106 96l18-24M126 104l18-24M146 112l18-24" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+  <text x="160" y="190" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#5b6478">SOLESTATS</text>
+</svg>

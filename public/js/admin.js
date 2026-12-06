@@ -32,7 +32,11 @@ async function llamar(opciones = {}, params = '') {
     return datos;
 }
 
-const origen = (p) => (p.imagen ? `${RUTA_IMAGENES}${encodeURIComponent(comoTexto(p.imagen))}` : sinImagen);
+const origen = (p) => {
+    const imagen = comoTexto(p.imagen);
+    if (!imagen) return sinImagen;
+    return /^https?:\/\//i.test(imagen) ? imagen : `${RUTA_IMAGENES}${encodeURIComponent(imagen)}`;
+};
 
 // Tarjetas del catálogo 
 function tarjeta(p) {

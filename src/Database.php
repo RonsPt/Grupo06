@@ -11,11 +11,18 @@ final class Database
             $c = require __DIR__ . '/../config/database.php';
             $dsn = "mysql:host={$c['host']};port={$c['port']};dbname={$c['dbname']};charset={$c['charset']}";
 
-            self::$pdo = new PDO($dsn, $c['user'], $c['pass'], [
+            $opciones = [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
-            ]);
+            ];
+
+            // En local (XAMPP) no hay certificado o no hace falta; en Vercel/TiDB sí.
+            if (!empty($c['ssl_ca']) && is_file($c['ssl_ca'])) {
+                $opciones[PDO::MYSQL_ATTR_SSL_CA] = $c['ssl_ca'];
+            }
+
+            self::$pdo = new PDO($dsn, $c['user'], $c['pass'], $opciones);
         }
         return self::$pdo;
     }

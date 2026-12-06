@@ -21,7 +21,7 @@ Cada archivo es una dirección a la que el JavaScript le pide datos.
 - `ventas-mensuales.php`: devuelve el total vendido en cada mes y año. Con esto se pintan las tarjetas de colores de arriba y se entrena el modelo de predicción.
 - `top-productos.php`: devuelve las 5 zapatillas más vendidas (código, nombre, unidades, monto e imagen).
 - `ventas-por-producto.php`: devuelve las unidades vendidas por mes de esas 5 zapatillas. Se le pasa el año, por ejemplo `?anio=2026`.
-- `admin-productos.php`: lo usa el panel de administración. Lista los productos y sube o quita la imagen de cada uno. Ojo: este archivo trae sus propios datos de conexión al principio (`DB_DSN`, `DB_USER`, `DB_PASS`), así que si cambias la base de datos o la clave, hay que cambiarlos también aquí.
+- `admin-productos.php`: lo usa el panel de administración. Lista los productos y sube o quita la imagen de cada uno. Las fotos se guardan en Vercel Blob (`src/BlobStorage.php`) cuando está desplegado, y en `public/img/` cuando se corre en XAMPP.
 
 ## config/
 
@@ -62,7 +62,16 @@ Lo que se abre en el navegador.
 | El tema claro u oscuro | `public/css/tema.css` |
 | Los textos o secciones del dashboard | `public/index.html` |
 | El modelo de predicción o los gráficos | `public/js/prediccion.js` |
-| La contraseña o el nombre de la base de datos | `config/database.php` y arriba de `api/admin-productos.php` |
+| La contraseña o el nombre de la base de datos | Variables de entorno `DB_*` (o `config/database.php` en local) |
 | Una consulta SQL de ventas | `src/VentaRepository.php` |
 | La imagen de una zapatilla | Panel `admin.html` |
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! Y MEJORARLO PORQUE FALTAN COSAS POR CORREGIR ASI COMO LA BD  !!!!!!!!!!!!!!!!!!!!!!!!!!
+## Despliegue en Vercel
+
+Vercel no trae MySQL ni permite escribir archivos en las functions, así que:
+
+- **Runtime**: `vercel.json` usa `vercel-php@0.9.0` (runtime comunitario, PHP 8.5) para los 5 archivos de `api/`.
+- **Base de datos**: un cluster MySQL-compatible externo (TiDB Cloud Serverless). Cargar `Zapatillasbd.sql` y configurar las variables de entorno `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`. El certificado TLS va en `config/isrgrootx1.pem`.
+- **Fotos**: un store de Vercel Blob. La subida usa `BLOB_READ_WRITE_TOKEN` (o el token OIDC que Vercel inyecta junto con `BLOB_STORE_ID`). La URL devuelta se guarda en `productos.imagen` y el JS la muestra directamente.
+- **Frontend**: Vercel sirve `public/` en la raíz; los HTML siguen llamando a `../api/*.php`, que resuelve a `/api/*.php`.
+
+Para probarlo en local se puede seguir usando XAMPP: las variables no están definidas y el código cae a los valores por defecto de `config/database.php` y a `public/img/`.
